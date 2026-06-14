@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banking — Espace Client</title>
+<style>
+:root{--bg:#0f1117;--card:#1a1d2e;--card2:#21253a;--blue:#4f8ef7;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--purple:#a855f7;--text:#e2e8f0;--muted:#64748b;--border:#2d3748;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f1117,#1a1d2e);}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;width:400px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.login-header{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.login-header .icon{font-size:32px;}
+.login-header h1{font-size:22px;font-weight:700;}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:28px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}
+.form-group input{width:100%;padding:11px 14px;background:#12151f;border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
+.form-group input:focus{border-color:var(--blue);}
+.btn-primary{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:4px;}
+.btn-primary:hover{opacity:.85;} .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.login-footer{margin-top:16px;text-align:center;font-size:13px;color:var(--muted);}
+.login-footer a{color:var(--blue);text-decoration:none;}
+.msg-error{color:var(--red);font-size:13px;margin-top:10px;text-align:center;display:none;padding:8px;background:rgba(239,68,68,.1);border-radius:6px;}
+
+/* REGISTER */
+#register-screen{display:none;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f1117,#1a1d2e);}
+
+/* APP */
+#app{display:none;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-logo{font-size:22px;}
+.topbar-title{font-size:16px;font-weight:700;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.user-chip{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:6px 14px 6px 6px;}
+.user-avatar{width:28px;height:28px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.user-chip-name{font-size:13px;font-weight:600;}
+.btn-logout{padding:7px 14px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:12px;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{border-color:var(--red);color:var(--red);}
+
+.content{max-width:1000px;margin:0 auto;padding:28px 24px;}
+
+/* ACCOUNT CARD */
+.account-card{background:linear-gradient(135deg,#1565c0,#1a237e);border-radius:16px;padding:28px;margin-bottom:24px;position:relative;overflow:hidden;}
+.account-card::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,.05);border-radius:50%;}
+.account-card::after{content:'';position:absolute;right:40px;bottom:-60px;width:140px;height:140px;background:rgba(255,255,255,.04);border-radius:50%;}
+.account-label{font-size:12px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.account-number{font-size:14px;font-family:monospace;color:rgba(255,255,255,.8);margin-bottom:20px;letter-spacing:1px;}
+.account-balance-label{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:4px;}
+.account-balance{font-size:38px;font-weight:800;color:white;}
+.account-balance span{font-size:18px;margin-left:6px;opacity:.7;}
+.account-meta{display:flex;gap:24px;margin-top:20px;}
+.account-meta-item .label{font-size:11px;color:rgba(255,255,255,.5);}
+.account-meta-item .value{font-size:13px;color:rgba(255,255,255,.9);font-weight:600;}
+
+/* QUICK ACTIONS */
+.section-title{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);}
+.actions-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.action-btn{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px 16px;cursor:pointer;text-align:center;transition:all .2s;color:var(--text);}
+.action-btn:hover{border-color:var(--blue);background:var(--card2);}
+.action-btn .icon{font-size:28px;margin-bottom:8px;}
+.action-btn .label{font-size:13px;font-weight:600;}
+.action-btn .sublabel{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:420px;max-width:95vw;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-header h3{font-size:16px;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--red);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+.field input{width:100%;padding:10px 13px;background:#12151f;border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none;}
+.field input:focus{border-color:var(--blue);}
+.fee-info{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.2);border-radius:8px;padding:10px 14px;font-size:12px;color:rgba(79,142,247,.9);margin-bottom:14px;}
+.btn-submit{width:100%;padding:12px;background:var(--blue);color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.btn-submit:hover{opacity:.85;} .btn-submit:disabled{opacity:.5;}
+.modal-success{color:var(--green);font-size:13px;margin-top:10px;display:none;padding:10px;background:rgba(34,197,94,.1);border-radius:6px;text-align:center;}
+.modal-error{color:var(--red);font-size:13px;margin-top:10px;display:none;padding:10px;background:rgba(239,68,68,.1);border-radius:6px;text-align:center;}
+
+/* TRANSACTIONS */
+.txn-list{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.txn-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.txn-header h3{font-size:14px;font-weight:600;}
+.txn-item{display:flex;align-items:center;padding:14px 20px;border-top:1px solid var(--border);transition:background .2s;}
+.txn-item:hover{background:var(--card2);}
+.txn-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-right:14px;flex-shrink:0;}
+.txn-icon.deposit{background:rgba(34,197,94,.15);}
+.txn-icon.withdrawal{background:rgba(239,68,68,.15);}
+.txn-icon.transfer{background:rgba(79,142,247,.15);}
+.txn-info{flex:1;}
+.txn-type{font-size:13px;font-weight:600;text-transform:capitalize;}
+.txn-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.txn-ref{font-size:10px;color:var(--muted);font-family:monospace;margin-top:2px;}
+.txn-amount{text-align:right;}
+.txn-amount .amount{font-size:14px;font-weight:700;}
+.txn-amount .amount.pos{color:var(--green);}
+.txn-amount .amount.neg{color:var(--red);}
+.txn-amount .fee{font-size:11px;color:var(--muted);margin-top:2px;}
+.txn-amount .date{font-size:11px;color:var(--muted);margin-top:2px;}
+.empty-state{padding:40px;text-align:center;color:var(--muted);font-size:14px;}
+.refresh-btn{padding:6px 12px;background:var(--card2);border:1px solid var(--border);color:var(--muted);border-radius:6px;font-size:12px;cursor:pointer;}
+.refresh-btn:hover{color:var(--text);}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-active{background:rgba(34,197,94,.15);color:var(--green);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-header"><span class="icon">👤</span><h1>Espace Client</h1></div>
+    <p class="login-sub">Connectez-vous pour accéder à votre compte bancaire</p>
+    <div class="form-group"><label>Email</label><input type="email" id="l-email" placeholder="jean@bank.cm"/></div>
+    <div class="form-group"><label>Mot de passe</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+    <button class="btn-primary" id="l-btn" onclick="doLogin()">Se connecter</button>
+    <div class="msg-error" id="l-err"></div>
+    <div class="login-footer">Pas encore de compte ? <a href="#" onclick="showRegister()">S'inscrire</a> · <a href="/">Accueil</a></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="register-screen" style="display:none;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0f1117,#1a1d2e);">
+  <div class="login-box" style="width:460px;">
+    <div class="login-header"><span class="icon">➕</span><h1>Créer un compte</h1></div>
+    <p class="login-sub">Rejoignez notre système bancaire</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label>Prénom</label><input id="r-fname" placeholder="Jean"/></div>
+      <div class="form-group"><label>Nom</label><input id="r-lname" placeholder="Mbarga"/></div>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" id="r-email" placeholder="jean@bank.cm"/></div>
+    <div class="form-group"><label>Téléphone</label><input id="r-phone" placeholder="+237691000001"/></div>
+    <div class="form-group"><label>Mot de passe</label><input type="password" id="r-pass" placeholder="SecurePass1!"/></div>
+    <div class="form-group"><label>Dépôt initial (XAF)</label><input type="number" id="r-deposit" placeholder="0"/></div>
+    <button class="btn-primary" id="r-btn" onclick="doRegister()">Créer mon compte</button>
+    <div class="msg-error" id="r-err"></div>
+    <div style="color:var(--green);font-size:13px;margin-top:10px;display:none;text-align:center;" id="r-ok"></div>
+    <div class="login-footer"><a href="#" onclick="showLogin()">← Retour à la connexion</a></div>
+  </div>
+</div>
+
+<!-- APP CLIENT -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">🏦</span>
+      <span class="topbar-title">Banking INF352</span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="av">J</div>
+        <span class="user-chip-name" id="uname">Client</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">⎋ Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Carte compte -->
+    <div class="account-card">
+      <div class="account-label">Numéro de compte</div>
+      <div class="account-number" id="acc-number">BNK-XXXX-XXXXXX</div>
+      <div class="account-balance-label">Solde disponible</div>
+      <div class="account-balance"><span id="acc-balance">0</span> <span>XAF</span></div>
+      <div class="account-meta">
+        <div class="account-meta-item"><div class="label">Statut</div><div class="value" id="acc-status">—</div></div>
+        <div class="account-meta-item"><div class="label">Rôle</div><div class="value" id="acc-role">—</div></div>
+        <div class="account-meta-item"><div class="label">Membre depuis</div><div class="value" id="acc-since">—</div></div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="section-title">Actions rapides</div>
+    <div class="actions-grid">
+      <div class="action-btn" onclick="openModal('withdraw')">
+        <div class="icon">💸</div>
+        <div class="label">Retrait</div>
+        <div class="sublabel">Frais : 1%</div>
+      </div>
+      <div class="action-btn" onclick="openModal('transfer')">
+        <div class="icon">🔄</div>
+        <div class="label">Virement</div>
+        <div class="sublabel">Frais : 1.5%</div>
+      </div>
+      <div class="action-btn" onclick="loadTxns()">
+        <div class="icon">📋</div>
+        <div class="label">Actualiser</div>
+        <div class="sublabel">Rafraîchir</div>
+      </div>
+    </div>
+
+    <!-- Historique -->
+    <div class="section-title">Historique des transactions</div>
+    <div class="txn-list">
+      <div class="txn-header">
+        <h3>Mes transactions</h3>
+        <button class="refresh-btn" onclick="loadTxns()">↻ Rafraîchir</button>
+      </div>
+      <div id="txn-body"><div class="empty-state"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RETRAIT -->
+<div class="modal-overlay" id="modal-withdraw">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>💸 Effectuer un retrait</h3>
+      <button class="modal-close" onclick="closeModal('withdraw')">×</button>
+    </div>
+    <div class="field"><label>Montant (XAF)</label><input type="number" id="wd-amount" placeholder="50000" oninput="calcFee('wd',0.01)"/></div>
+    <div class="fee-info" id="wd-fee-info">Frais : 1% du montant · Total débité : —</div>
+    <div class="field"><label>Description</label><input id="wd-desc" placeholder="Retrait espèces"/></div>
+    <button class="btn-submit" onclick="doWithdraw()">Confirmer le retrait</button>
+    <div class="modal-success" id="wd-ok"></div>
+    <div class="modal-error" id="wd-err"></div>
+  </div>
+</div>
+
+<!-- MODAL VIREMENT -->
+<div class="modal-overlay" id="modal-transfer">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🔄 Effectuer un virement</h3>
+      <button class="modal-close" onclick="closeModal('transfer')">×</button>
+    </div>
+    <div class="field"><label>N° compte destinataire</label><input id="tr-receiver" placeholder="BNK-2026-XXXXXX"/></div>
+    <div class="field"><label>Montant (XAF)</label><input type="number" id="tr-amount" placeholder="75000" oninput="calcFee('tr',0.015)"/></div>
+    <div class="fee-info" id="tr-fee-info">Frais : 1.5% du montant · Total débité : —</div>
+    <div class="field"><label>Description</label><input id="tr-desc" placeholder="Remboursement"/></div>
+    <button class="btn-submit" onclick="doTransfer()">Confirmer le virement</button>
+    <div class="modal-success" id="tr-ok"></div>
+    <div class="modal-error" id="tr-err"></div>
+  </div>
+</div>
+
+<script>
+const API="/api/v1";
+let TOKEN=localStorage.getItem("cl_token")||"";
+let ME=JSON.parse(localStorage.getItem("cl_user")||"null");
+
+const fmt=n=>Number(n).toLocaleString("fr-FR");
+const fmtDate=d=>new Date(d).toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+async function apiFetch(path,opts={}){
+  const res=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN,...(opts.headers||{})}});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error||"Erreur serveur");
+  return data;
+}
+
+// ── AUTH ──────────────────────────────────────────────────
+function showRegister(){
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("register-screen").style.display="flex";
+}
+function showLogin(){
+  document.getElementById("register-screen").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+}
+
+async function doLogin(){
+  const email=document.getElementById("l-email").value.trim();
+  const password=document.getElementById("l-pass").value;
+  const btn=document.getElementById("l-btn");
+  const err=document.getElementById("l-err");
+  err.style.display="none"; btn.disabled=true; btn.textContent="Connexion...";
+  try{
+    const data=await fetch(`${API}/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})}).then(r=>r.json());
+    if(data.error) throw new Error(data.error);
+    TOKEN=data.accessToken; ME=data.user;
+    localStorage.setItem("cl_token",TOKEN);
+    localStorage.setItem("cl_user",JSON.stringify(ME));
+    showApp();
+  }catch(e){err.textContent="❌ "+e.message;err.style.display="block";}
+  finally{btn.disabled=false;btn.textContent="Se connecter";}
+}
+
+async function doRegister(){
+  const body={
+    firstName:document.getElementById("r-fname").value,
+    lastName:document.getElementById("r-lname").value,
+    email:document.getElementById("r-email").value,
+    phone:document.getElementById("r-phone").value,
+    password:document.getElementById("r-pass").value,
+    role:"client",
+    initialDeposit:parseFloat(document.getElementById("r-deposit").value)||0
+  };
+  const btn=document.getElementById("r-btn");
+  const err=document.getElementById("r-err");
+  const ok=document.getElementById("r-ok");
+  err.style.display=ok.style.display="none";
+  btn.disabled=true; btn.textContent="Création...";
+  try{
+    await fetch(`${API}/users`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(async r=>{
+      const d=await r.json(); if(!r.ok) throw new Error(d.error); return d;
+    });
+    ok.textContent="✅ Compte créé ! Vous pouvez maintenant vous connecter.";
+    ok.style.display="block";
+    setTimeout(showLogin,2000);
+  }catch(e){err.textContent="❌ "+e.message;err.style.display="block";}
+  finally{btn.disabled=false;btn.textContent="Créer mon compte";}
+}
+
+function logout(){
+  TOKEN="";ME=null;
+  localStorage.removeItem("cl_token");localStorage.removeItem("cl_user");
+  document.getElementById("app").style.display="none";
+  document.getElementById("login-screen").style.display="flex";
+}
+
+// ── APP ───────────────────────────────────────────────────
+function showApp(){
+  document.getElementById("login-screen").style.display="none";
+  document.getElementById("register-screen").style.display="none";
+  document.getElementById("app").style.display="block";
+  if(ME){
+    document.getElementById("uname").textContent=ME.first_name+" "+ME.last_name;
+    document.getElementById("av").textContent=ME.first_name[0];
+    document.getElementById("acc-number").textContent=ME.account_number||"—";
+    document.getElementById("acc-balance").textContent=fmt(ME.balance||0);
+    document.getElementById("acc-status").innerHTML=`<span class="badge badge-active">${ME.status||"active"}</span>`;
+    document.getElementById("acc-role").textContent=ME.role||"client";
+    document.getElementById("acc-since").textContent=ME.created_at?new Date(ME.created_at).toLocaleDateString("fr-FR"):"—";
+  }
+  loadTxns();
+}
+
+// ── TRANSACTIONS ──────────────────────────────────────────
+async function loadTxns(){
+  const body=document.getElementById("txn-body");
+  body.innerHTML='<div class="empty-state"><div class="spinner"></div></div>';
+  try{
+    const d=await apiFetch("/transactions/my?perPage=30");
+    // Refresh balance
+    const users=await apiFetch("/users/me").catch(()=>null);
+    if(users) document.getElementById("acc-balance").textContent=fmt(users.balance||0);
+
+    if(!d.transactions||!d.transactions.length){
+      body.innerHTML='<div class="empty-state">Aucune transaction pour le moment</div>';
+      return;
+    }
+    const icons={deposit:"💰",withdrawal:"💸",transfer:"🔄"};
+    body.innerHTML=d.transactions.map(t=>{
+      const isCredit=t.receiver_id===ME.id;
+      const amt=isCredit?`<span class="amount pos">+${fmt(t.amount)}</span>`:`<span class="amount neg">-${fmt(t.net_amount||t.amount)}</span>`;
+      return `<div class="txn-item">
+        <div class="txn-icon ${t.type}">${icons[t.type]||"💳"}</div>
+        <div class="txn-info">
+          <div class="txn-type">${t.type==='deposit'?'Dépôt':t.type==='withdrawal'?'Retrait':'Virement'}</div>
+          <div class="txn-desc">${t.description||'—'}</div>
+          <div class="txn-ref">${t.reference}</div>
+        </div>
+        <div class="txn-amount">
+          <div class="txn-amount">${amt} XAF</div>
+          <div class="fee">Frais: ${fmt(t.fee||0)} XAF</div>
+          <div class="date">${fmtDate(t.created_at)}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }catch(e){
+    body.innerHTML=`<div class="empty-state" style="color:var(--red)">Erreur: ${e.message}</div>`;
+  }
+}
+
+// ── MODALS ────────────────────────────────────────────────
+function openModal(name){
+  document.getElementById("modal-"+name).classList.add("show");
+}
+function closeModal(name){
+  document.getElementById("modal-"+name).classList.remove("show");
+  ["ok","err"].forEach(s=>{
+    const el=document.getElementById(name[0]+(name==="withdraw"?"d":"r")+"-"+s) || document.getElementById(name.substring(0,2)+"-"+s);
+    if(el) el.style.display="none";
+  });
+}
+
+function calcFee(prefix,rate){
+  const amount=parseFloat(document.getElementById(prefix+"-amount").value)||0;
+  const fee=Math.round(amount*rate*100)/100;
+  const total=amount+(prefix==="wd"?fee:fee);
+  document.getElementById(prefix+"-fee-info").textContent=
+    `Frais: ${fmt(fee)} XAF · Total débité: ${fmt(amount+fee)} XAF`;
+}
+
+async function doWithdraw(){
+  const amount=parseFloat(document.getElementById("wd-amount").value);
+  const description=document.getElementById("wd-desc").value||"Retrait";
+  const ok=document.getElementById("wd-ok");
+  const err=document.getElementById("wd-err");
+  ok.style.display=err.style.display="none";
+  try{
+    const d=await apiFetch("/transactions/withdraw",{method:"POST",body:JSON.stringify({amount,description})});
+    ok.textContent=`✅ Retrait de ${fmt(amount)} XAF effectué ! Frais: ${fmt(d.fee)} XAF`;
+    ok.style.display="block";
+    // Update balance
+    ME.balance=parseFloat(ME.balance||0)-amount-d.fee;
+    localStorage.setItem("cl_user",JSON.stringify(ME));
+    document.getElementById("acc-balance").textContent=fmt(ME.balance);
+    setTimeout(()=>{closeModal("withdraw");loadTxns();},2000);
+  }catch(e){err.textContent="❌ "+e.message;err.style.display="block";}
+}
+
+async function doTransfer(){
+  const receiverAccountNumber=document.getElementById("tr-receiver").value.trim();
+  const amount=parseFloat(document.getElementById("tr-amount").value);
+  const description=document.getElementById("tr-desc").value||"Virement";
+  const ok=document.getElementById("tr-ok");
+  const err=document.getElementById("tr-err");
+  ok.style.display=err.style.display="none";
+  try{
+    const d=await apiFetch("/transactions/transfer",{method:"POST",body:JSON.stringify({receiverAccountNumber,amount,description})});
+    ok.textContent=`✅ Virement de ${fmt(amount)} XAF effectué ! Frais: ${fmt(d.fee)} XAF`;
+    ok.style.display="block";
+    const total=amount+d.fee;
+    ME.balance=parseFloat(ME.balance||0)-total;
+    localStorage.setItem("cl_user",JSON.stringify(ME));
+    document.getElementById("acc-balance").textContent=fmt(ME.balance);
+    setTimeout(()=>{closeModal("transfer");loadTxns();},2000);
+  }catch(e){err.textContent="❌ "+e.message;err.style.display="block";}
+}
+
+// Fermer modal en cliquant dehors
+document.querySelectorAll(".modal-overlay").forEach(m=>{
+  m.addEventListener("click",e=>{if(e.target===m) m.classList.remove("show");});
+});
+
+document.getElementById("l-pass").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+
+// Init
+if(TOKEN&&ME&&ME.role!=="admin"){showApp();}
+else{TOKEN="";localStorage.removeItem("cl_token");}
+</script>
+</body>
+</html>
